@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Admin Dashboard</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for beautiful dashboard aesthetics */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+    <script>
+        // Tailwind CSS theme configuration (optional dark mode setup)
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        shopify: {
+                            green: '#008060',
+                            darkGreen: '#004c3f',
+                            lightGreen: '#f4f6f8',
+                            border: '#e1e3e5',
+                            textDark: '#202223'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen transition-colors duration-200 dark:bg-slate-900 dark:text-slate-100">
+
+    <!-- MAIN CONTAINER -->
+    <div class="flex flex-col min-h-screen">
+        
+        <!-- HEADER / NAVIGATION -->
+        <header class="bg-white border-b border-slate-200 dark:bg-slate-800 dark:border-slate-700 sticky top-0 z-30 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-16">
+                    <!-- Brand / Logo -->
+                    <div class="flex items-center space-x-3">
+                        <div class="bg-emerald-600 text-white p-2 rounded-lg">
+                            <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">Shopify Admin</h1>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">Manajemen Produk Terpusat</p>
+                        </div>
+                    </div>
+
+                    <!-- Connection Status Badge & Dark Mode Button -->
+                    <div class="flex items-center space-x-4">
+                        <!-- Mode Status indicator -->
+                        <div id="modeBadge" class="hidden sm:flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-medium">
+                            <span class="w-2 h-2 rounded-full animate-pulse"></span>
+                            <span id="modeText">Menghubungkan...</span>
+                        </div>
+
+                        <!-- Dark Mode Toggle Button -->
+                        <button onclick="toggleDarkMode()" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-300 transition-colors" title="Toggle Tema">
+                            <i data-lucide="sun" id="sunIcon" class="w-5 h-5 hidden"></i>
+                            <i data-lucide="moon" id="moonIcon" class="w-5 h-5"></i>
+                        </button>
+
+                        <!-- Settings Gear -->
+                        <button onclick="openSettingsModal()" class="p-2 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-600 dark:border-slate-700 dark:hover:bg-slate-700 dark:text-slate-300 transition-colors" title="Pengaturan API">
+                            <i data-lucide="settings" class="w-5 h-5"></i>
+                        </button>
+
+                        <!-- Tambah Produk Button -->
+                        <button onclick="openProductModal()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-medium shadow-sm hover:shadow transition-all flex items-center space-x-2">
+                            <i data-lucide="plus" class="w-4 h-4"></i>
+                            <span>Tambah Produk</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            
+            <!-- ALERTS / NOTICES FOR API INTEGRATION -->
+            <div id="apiAlert" class="hidden mb-6 bg-yellow-50 border-l-4 border-yellow-400 p-4 dark:bg-yellow-950/30 dark:border-yellow-600 rounded-r-lg">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i data-lucide="alert-triangle" class="h-5 w-5 text-yellow-400 dark:text-yellow-500"></i>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-yellow-700 dark:text-yellow-200">
+                            Sedang menggunakan <strong>Mode Sandbox (Lokal)</strong> karena API Web App eksternal belum diatur atau gagal memuat data. Perubahan akan disimpan secara lokal.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ANALYTICS CARDS (SHOPIFY ADMIN LOOK) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <!-- Card 1: Total Produk -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm dark:bg-slate-800 dark:border-slate-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Total Produk</span>
+                        <div class="bg-blue-50 text-blue-600 p-2 rounded-lg dark:bg-blue-950/50 dark:text-blue-400">
+                            <i data-lucide="box" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline space-x-2">
+                        <span id="statTotalProducts" class="text-2xl font-bold">0</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Kelompok Item</span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Total Varian -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm dark:bg-slate-800 dark:border-slate-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Total Varian Aktif</span>
+                        <div class="bg-emerald-50 text-emerald-600 p-2 rounded-lg dark:bg-emerald-950/50 dark:text-emerald-400">
+                            <i data-lucide="layers" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline space-x-2">
+                        <span id="statTotalVariants" class="text-2xl font-bold">0</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Kombinasi</span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Total Terjual -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm dark:bg-slate-800 dark:border-slate-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Akumulasi Penjualan</span>
+                        <div class="bg-amber-50 text-amber-600 p-2 rounded-lg dark:bg-amber-950/50 dark:text-amber-400">
+                            <i data-lucide="trending-up" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline space-x-2">
+                        <span id="statTotalSold" class="text-2xl font-bold">0</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Unit Produk</span>
+                    </div>
+                </div>
+
+                <!-- Card 4: Kepuasan Rating -->
+                <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm dark:bg-slate-800 dark:border-slate-700">
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-sm font-medium text-slate-500 dark:text-slate-400">Rata-rata Rating</span>
+                        <div class="bg-purple-50 text-purple-600 p-2 rounded-lg dark:bg-purple-950/50 dark:text-purple-400">
+                            <i data-lucide="star" class="w-5 h-5"></i>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline space-x-2">
+                        <span id="statAvgRating" class="text-2xl font-bold">0.0</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Dari 50 Maks</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FILTER BAR & CONTROLS -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm mb-6 overflow-hidden dark:bg-slate-800 dark:border-slate-700">
+                <div class="p-4 sm:p-6 flex flex-col sm:flex-row gap-4 items-center justify-between">
+                    <!-- Search & Filter inputs -->
+                    <div class="w-full sm:w-auto flex-1 flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-grow">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                <i data-lucide="search" class="w-4 h-4"></i>
+                            </div>
+                            <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Cari berdasarkan nama, brand, atau kategori..." class="block w-full pl-10 pr-3 py-2 border border-slate-200 dark:border-slate-700 dark:bg-slate-900 rounded-lg text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
+                        </div>
+                        <div class="min-w-[160px]">
+                            <select id="categoryFilter" onchange="handleCategoryFilter()" class="block w-full px-3 py-2 border border-slate-200 dark:border-slate-700 dark:bg-slate-900 rounded-lg text-sm focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500">
+                                <option value="">Semua Kategori</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="w-full sm:w-auto flex items-center justify-end space-x-2 border-t border-slate-100 sm:border-0 pt-3 sm:pt-0">
+                        <button onclick="loadProducts()" class="p-2 border border-slate-200 dark:border-slate-700 dark:hover:bg-slate-700 rounded-lg hover:bg-slate-50 text-slate-600 dark:text-slate-300 transition-colors" title="Segarkan Data">
+                            <i data-lucide="rotate-cw" class="w-4 h-4" id="refreshIcon"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRODUCT TABLE CONTAINER -->
+            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden dark:bg-slate-800 dark:border-slate-700">
+                <!-- Loading State Overlay -->
+                <div id="loadingOverlay" class="hidden flex flex-col items-center justify-center py-20 bg-white/70 dark:bg-slate-800/70">
+                    <div class="animate-spin rounded-full h-10 w-10 border-b-2 border-emerald-600 mb-3"></div>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 font-medium">Memuat data produk dari server...</p>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyState" class="hidden flex flex-col items-center justify-center py-20 px-4">
+                    <div class="bg-slate-100 text-slate-400 p-4 rounded-full mb-4 dark:bg-slate-700 dark:text-slate-500">
+                        <i data-lucide="package" class="w-12 h-12"></i>
+                    </div>
+                    <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Tidak ada produk ditemukan</h3>
+                    <p class="text-slate-500 text-sm mt-1 max-w-sm text-center dark:text-slate-400">Silakan tambahkan produk baru atau periksa filter pencarian Anda.</p>
+                </div>
+
+                <!-- Actual Responsive Table -->
+                <div id="tableContainer" class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 dark:bg-slate-900/50 dark:border-slate-700 text-xs font-semibold uppercase tracking-wider">
+                                <th class="py-4 px-6">Produk</th>
+                                <th class="py-4 px-6">Kategori</th>
+                                <th class="py-4 px-6">Brand</th>
+                                <th class="py-4 px-6">Informasi</th>
+                                <th class="py-4 px-6">Varian</th>
+                                <th class="py-4 px-6">Rating & Terjual</th>
+                                <th class="py-4 px-6 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTableBody" class="divide-y divide-slate-200 dark:divide-slate-700 text-sm">
+                            <!-- Dynamic Content Inserted Here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-white border-t border-slate-200 py-6 mt-12 dark:bg-slate-800 dark:border-slate-700">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                <p>&copy; 2026 Admin Dashboard E-Commerce. Built with pure HTML, Tailwind, and Google Apps Script.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- content omitted for brevity in this command -->
+</body>
+</html>
